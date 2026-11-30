@@ -1,0 +1,43 @@
+name: Docker compose smoke test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Create .env
+      run: echo "MSSQL_SA_PASSWORD=CiTest_Str0ngPass!" > .env
+
+    - name: Build and start (app + SQL Server)
+      run: docker compose up --build -d
+
+    - name: Wait for the app to answer
+      run: |
+        for i in $(seq 1 40); do
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/Books || true)
+          echo "attempt $i: HTTP $code"
+          if [ "$code" = "200" ]; then exit 0; fi
+          sleep 5
+        done
+        echo "App did not come up"
+        exit 1
+
+    - name: Check the database was created by migrations
+      run: |
+        docker compose exec -T db /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'CiTest_Str0ngPass!' -d Libro -Q "SELECT COUNT(*) AS tables_count FROM INFORMATION_SCHEMA.TABLES; SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('Reservations') AND name = 'ReadyExpiresAt'"
+
+    - name: Show logs on failure
+      if: failure()
+      run: docker compose logs
+
+    - name: Stop
+      if: always()
+      run: docker compose down -v
