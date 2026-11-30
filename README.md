@@ -124,3 +124,16 @@ dotnet test Libro.Tests
 ## 📌 Notes
 
 This project was built incrementally as a learning exercise in ASP.NET Core MVC — starting from core CRUD and Identity, and layering in relational modeling (one-to-many and many-to-many), business rules, repository-based architecture, and a custom visual identity.
+
+---
+
+## 🐳 Run with Docker
+
+Requires Docker Desktop. From the repository root:
+
+```bash
+cp .env.example .env      # then open .env and set a strong SQL Server password
+docker compose up --build
+```
+
+Then open http://localhost:8080. The database is created automatically on first start (EF Core migrations run at startup when `RUN_MIGRATIONS=true`). Data is kept in the `libro-data` Docker volume; `docker compose down -v` wipes it.

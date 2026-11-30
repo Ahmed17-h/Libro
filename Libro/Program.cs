@@ -3,6 +3,7 @@ using FluentValidation.AspNetCore;
 using Libro.Data;
 using Libro.Repositories;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -52,6 +53,25 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    // Docker/production: create or update the database on startup when RUN_MIGRATIONS=true.
+    if (app.Configuration.GetValue<bool>("RUN_MIGRATIONS"))
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await db.Database.MigrateAsync();
+                break;
+            }
+            catch (Exception ex) when (attempt < 10)
+            {
+                Log.Warning(ex, "Database not ready (attempt {Attempt}/10), retrying in 5s", attempt);
+                await Task.Delay(TimeSpan.FromSeconds(5));
+            }
+        }
+    }
+
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
     string[] roles = { "Librarian", "Member" };
