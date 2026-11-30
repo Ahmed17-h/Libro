@@ -93,24 +93,30 @@ Key relationships:
 
 ## 🚀 Getting Started
 
-1. Clone the repository
-2. Update the connection string in `appsettings.json`
-3. Apply migrations:
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and SQL Server (LocalDB or full).
+
+1. Clone the repository and open the folder:
    ```bash
-   dotnet ef database update
+   git clone https://github.com/Ahmed17-h/Libro.git
+   cd Libro
+   ```
+2. Set your SQL Server connection string (name: `Db`) in `Libro/appsettings.json`.
+3. Apply the migrations (needs `dotnet tool install --global dotnet-ef` once):
+   ```bash
+   dotnet ef database update --project Libro
    ```
 4. Run the app:
    ```bash
-   dotnet run
+   dotnet run --project Libro
    ```
-5. Register an account and choose a role (Librarian or Member) to explore the corresponding dashboard.
+5. Register an account and explore the Member or Librarian side.
 
 ---
 
 ## 🧪 Running Tests
 
 ```bash
-dotnet test
+dotnet test Libro.Tests
 ```
 
 ---
